@@ -1,20 +1,15 @@
-# J.A.R.V.I.S. — Voice AI Assistant
+# J.A.R.V.I.S. — Voice AI Assistant (Vercel)
 
-A browser-based JARVIS/Ultron-style assistant: voice in (Web Speech API), Claude brain (Anthropic), voice out (Speech Synthesis).
+## Deploy
+1. Push this folder to GitHub.
+2. Import into Vercel.
+3. Add env var `GROQ_API_KEY` (free from https://console.groq.com).
+4. Deploy. Visit your URL.
 
-## Setup
-1. Get an Anthropic API key: https://console.anthropic.com
-2. Copy `.env.example` to `.env` and fill in `ANTHROPIC_API_KEY`.
-3. Install deps (already installed): `npm install`
-4. Run: `npm start` (add script) or `node index.js`
-5. Open http://localhost:3000 in Chrome/Edge, click the orb, speak.
+## Local dev
+`npm install` then `npm start` (uses index.js server). For Vercel-style local: `npx vercel dev`.
 
-## Features
-- Wake-ish: click orb or press Space, speak command
-- Continuous conversation memory (last 10 turns)
-- JARVIS persona (formal, witty, "sir")
-- Text-to-speech reply with a male voice
-
-## Notes
-- Web Speech API requires Chrome/Edge (not Firefox/Safari fully).
-- For true "always listening" wake word, run in a native shell (Electron) — this web version is click-to-talk for privacy.
+## Structure
+- `index.html` — frontend (served at /)
+- `api/chat.js` — serverless function (served at /api/chat)
+- `index.js` — local dev server only
