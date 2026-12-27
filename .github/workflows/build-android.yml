@@ -8,6 +8,9 @@ on:
       - '.github/workflows/build-android.yml'
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -32,3 +35,13 @@ jobs:
         with:
           name: jarvis-android-debug
           path: android/app/build/outputs/apk/debug/app-debug.apk
+
+      - name: Publish rolling GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp android/app/build/outputs/apk/debug/app-debug.apk jarvis-android.apk
+          if ! gh release view android-latest >/dev/null 2>&1; then
+            gh release create android-latest --title "JARVIS Android App (Latest)" --notes "Download and install jarvis-android.apk on your Android phone for hands-free 'Jarvis' / 'जार्विस' wake-word listening without opening a browser." --latest
+          fi
+          gh release upload android-latest jarvis-android.apk --clobber
