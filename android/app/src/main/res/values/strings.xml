@@ -1,0 +1,16 @@
+<resources>
+    <string name="app_name">JARVIS</string>
+    <string name="orb_idle">TAP TO SPEAK</string>
+    <string name="orb_waiting">SAY \"JARVIS\"</string>
+    <string name="orb_listening">LISTENING...</string>
+    <string name="orb_thinking">THINKING...</string>
+    <string name="orb_speaking">SPEAKING...</string>
+    <string name="channel_name">JARVIS Voice Listener</string>
+    <string name="channel_desc">Keeps JARVIS ready for the wake word in the background</string>
+    <string name="reply_channel_name">JARVIS Replies</string>
+    <string name="reply_channel_desc">Shows JARVIS responses and resume alerts</string>
+    <string name="type_hint">Type in English, Hindi, or Hinglish...</string>
+    <string name="send">Send</string>
+    <string name="battery_btn">Keep alive (Battery settings)</string>
+    <string name="footer_hint">Say \"Jarvis\" / \"जार्विस\" anytime. Say \"stop\" / \"रुको\" to silence.</string>
+</resources>

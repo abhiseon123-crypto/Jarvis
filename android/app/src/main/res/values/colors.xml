@@ -1,0 +1,11 @@
+<resources>
+    <color name="bg_dark">#0A0E1A</color>
+    <color name="surface_dark">#0F1629</color>
+    <color name="cyan">#00E5FF</color>
+    <color name="cyan_soft">#CFEFFF</color>
+    <color name="cyan_reply">#99FFFF</color>
+    <color name="cyan_border">#5500E5FF</color>
+    <color name="pink">#FF3366</color>
+    <color name="teal">#00FFCC</color>
+    <color name="error_text">#FF7A99</color>
+</resources>
