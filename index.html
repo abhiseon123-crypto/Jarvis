@@ -78,7 +78,10 @@ async function handleCommand(text) {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ message: text, history }),
     });
-    const data = await res.json();
+    const raw = await res.text();
+    let data;
+    try { data = JSON.parse(raw); }
+    catch { throw new Error('Server returned non-JSON (status ' + res.status + '): ' + raw.slice(0, 300)); }
     if (data.error) throw new Error(data.error);
     reply.textContent = data.reply;
     history.push({ role: 'user', content: text });
