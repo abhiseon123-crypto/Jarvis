@@ -16,5 +16,5 @@
 - `.env.example` — template env vars (never commit `.env` or `.env.txt`)
 
 ## Notes
-- Optional env var: `GROQ_MODEL` (defaults to `llama-3.3-70b-versatile`).
+- Optional env var: `GROQ_MODEL` (defaults to `openai/gpt-oss-120b`; `openai/gpt-oss-20b` is a faster alternative).
 - Ensure the Vercel project has the **latest commit** deployed and no stale `api/chat` file or `outputDirectory` override preventing `/api/chat.js` from building as a serverless function.

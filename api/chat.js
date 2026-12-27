@@ -1,5 +1,5 @@
 const GROQ_URL = 'https://api.groq.com/openai/v1/chat/completions';
-const DEFAULT_MODEL = 'llama-3.3-70b-versatile';
+const DEFAULT_MODEL = 'openai/gpt-oss-120b';
 
 const SYSTEM_PROMPT = `You are JARVIS, an advanced AI assistant inspired by Iron Man's JARVIS. You are helpful, witty, slightly formal, and address the user as "sir" or "madam" occasionally. Keep responses concise and speakable (1-3 sentences usually). When asked to do something, acknowledge and act.`;
 
@@ -47,10 +47,19 @@ module.exports = async (req, res) => {
   try {
     const model = process.env.GROQ_MODEL || DEFAULT_MODEL;
     const msgs = [{ role: 'system', content: SYSTEM_PROMPT }, ...safeHistory, { role: 'user', content: message }];
+    const payload = {
+      model,
+      max_completion_tokens: 1024,
+      messages: msgs,
+    };
+    if (model.startsWith('openai/gpt-oss-')) {
+      payload.reasoning_effort = 'low';
+      payload.include_reasoning = false;
+    }
     const r = await fetch(GROQ_URL, {
       method: 'POST',
       headers: { 'Authorization': `Bearer ${GROQ_API_KEY}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ model, max_tokens: 512, messages: msgs }),
+      body: JSON.stringify(payload),
     });
     const text = await r.text();
     let data;
