@@ -7,67 +7,180 @@
 <title>JARVIS</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { background: #0a0e1a; color: #cfefff; font-family: 'Segoe UI', system-ui, sans-serif; min-height: 100vh; padding: 24px 16px 60px; display: flex; flex-direction: column; align-items: center; justify-content: center; overflow-x: hidden; }
-  .orb { width: 220px; height: 220px; border-radius: 50%; background: radial-gradient(circle at 30% 30%, #6ff, #00e5ff 40%, #003366 80%, #000); box-shadow: 0 0 60px #00e5ff, 0 0 120px #00e5ff66; animation: pulse 2s ease-in-out infinite; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 14px; letter-spacing: 2px; color: #fff; text-transform: uppercase; user-select: none; outline: none; }
+  body {
+    background: #0a0e1a;
+    color: #cfefff;
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    min-height: 100vh;
+    padding: 24px 16px 64px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    overflow-x: hidden;
+  }
+  h1 { margin-bottom: 24px; font-weight: 300; letter-spacing: 8px; color: #00e5ff; font-size: 28px; }
+  .orb {
+    width: 200px;
+    height: 200px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 30% 30%, #6ff, #00e5ff 40%, #003366 80%, #000);
+    box-shadow: 0 0 60px #00e5ff, 0 0 120px #00e5ff66;
+    animation: pulse 2.2s ease-in-out infinite;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 16px;
+    font-size: 13px;
+    letter-spacing: 2px;
+    color: #fff;
+    text-transform: uppercase;
+    user-select: none;
+    outline: none;
+    transition: box-shadow 0.25s ease, background 0.25s ease;
+  }
   .orb:focus-visible { outline: 2px solid #6ff; outline-offset: 6px; }
-  .orb.listening { animation: listen 0.6s ease-in-out infinite; box-shadow: 0 0 80px #ff3366, 0 0 160px #ff336666; background: radial-gradient(circle at 30% 30%, #f99, #ff3366 40%, #660033 80%, #000); }
-  .orb.thinking { animation: think 0.4s linear infinite; }
-  @keyframes pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.05); } }
-  @keyframes listen { 0%,100% { transform: scale(1.08); } 50% { transform: scale(0.95); } }
+  .orb.waiting {
+    animation: standby 3s ease-in-out infinite;
+    box-shadow: 0 0 40px #00e5ff99, 0 0 90px #00e5ff44;
+    background: radial-gradient(circle at 30% 30%, #4ee, #0099bb 45%, #002244 82%, #000);
+  }
+  .orb.listening {
+    animation: listen 0.65s ease-in-out infinite;
+    box-shadow: 0 0 80px #ff3366, 0 0 160px #ff336666;
+    background: radial-gradient(circle at 30% 30%, #f99, #ff3366 40%, #660033 80%, #000);
+  }
+  .orb.thinking { animation: think 0.6s linear infinite; }
+  .orb.speaking {
+    animation: speak 0.8s ease-in-out infinite;
+    box-shadow: 0 0 80px #00ffcc, 0 0 150px #00e5ff88;
+    background: radial-gradient(circle at 30% 30%, #aff, #00ffcc 38%, #004466 80%, #000);
+  }
+  @keyframes pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.04); } }
+  @keyframes standby { 0%,100% { transform: scale(0.98); opacity: 0.92; } 50% { transform: scale(1.03); opacity: 1; } }
+  @keyframes listen { 0%,100% { transform: scale(1.08); } 50% { transform: scale(0.96); } }
   @keyframes think { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
-  h1 { margin-bottom: 30px; font-weight: 300; letter-spacing: 8px; color: #00e5ff; }
-  .status { margin-top: 20px; font-size: 14px; opacity: 0.85; min-height: 20px; text-align: center; max-width: 600px; }
-  .status.error { color: #ff7a99; opacity: 1; }
-  .transcript { margin-top: 20px; max-width: 600px; text-align: center; font-size: 18px; min-height: 30px; }
-  .reply { margin-top: 10px; max-width: 600px; text-align: center; font-size: 16px; color: #9ff; min-height: 30px; }
+  @keyframes speak { 0%,100% { transform: scale(1.02); } 50% { transform: scale(1.09); } }
+
+  .controls {
+    margin-top: 24px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: center;
+    align-items: center;
+    max-width: 520px;
+    width: 100%;
+  }
+  .pill, .select-pill {
+    padding: 7px 14px;
+    border-radius: 999px;
+    border: 1px solid #00e5ff55;
+    background: #0f1629;
+    color: #cfefff;
+    font-size: 12px;
+    cursor: pointer;
+    outline: none;
+    transition: background 0.2s, border-color 0.2s, color 0.2s;
+  }
+  .pill:hover, .select-pill:hover, .select-pill:focus { border-color: #00e5ff; background: #14223d; }
+  .pill.active {
+    background: #00e5ff2e;
+    border-color: #00e5ff;
+    color: #fff;
+    box-shadow: 0 0 12px #00e5ff44;
+  }
+  .select-pill { max-width: 220px; }
+
+  .transcript { margin-top: 20px; max-width: 600px; text-align: center; font-size: 18px; min-height: 28px; padding: 0 8px; }
+  .reply { margin-top: 10px; max-width: 600px; text-align: center; font-size: 16px; color: #9ff; min-height: 28px; padding: 0 8px; line-height: 1.45; }
   .reply.error { color: #ff7a99; }
-  .text-form { margin-top: 20px; display: flex; gap: 8px; width: 100%; max-width: 460px; }
-  .text-form input { flex: 1; padding: 10px 14px; border-radius: 999px; border: 1px solid #00e5ff55; background: #0f1629; color: #cfefff; font-size: 14px; outline: none; }
+  .status { margin-top: 16px; font-size: 13px; opacity: 0.85; min-height: 20px; text-align: center; max-width: 560px; }
+  .status.error { color: #ff7a99; opacity: 1; }
+
+  .text-form { margin-top: 18px; display: flex; gap: 8px; width: 100%; max-width: 460px; }
+  .text-form input {
+    flex: 1;
+    padding: 10px 14px;
+    border-radius: 999px;
+    border: 1px solid #00e5ff55;
+    background: #0f1629;
+    color: #cfefff;
+    font-size: 14px;
+    outline: none;
+  }
   .text-form input:focus { border-color: #00e5ff; }
-  .text-form button { padding: 10px 18px; border-radius: 999px; border: 1px solid #00e5ff88; background: #00e5ff22; color: #cfefff; font-size: 14px; cursor: pointer; }
+  .text-form button {
+    padding: 10px 18px;
+    border-radius: 999px;
+    border: 1px solid #00e5ff88;
+    background: #00e5ff22;
+    color: #cfefff;
+    font-size: 14px;
+    cursor: pointer;
+  }
   .text-form button:hover { background: #00e5ff44; }
-  .hint { position: fixed; bottom: 16px; font-size: 12px; opacity: 0.55; text-align: center; }
+  .hint {
+    position: fixed;
+    bottom: 14px;
+    left: 12px;
+    right: 12px;
+    font-size: 11px;
+    opacity: 0.55;
+    text-align: center;
+  }
 </style>
 </head>
 <body>
   <h1>J.A.R.V.I.S.</h1>
   <div id="orb" class="orb" role="button" tabindex="0" aria-label="Click to speak">Click to speak</div>
+
+  <div class="controls">
+    <button type="button" id="wakeToggle" class="pill" aria-pressed="false">Wake Word: OFF</button>
+    <select id="langSelect" class="select-pill" aria-label="Recognition language">
+      <option value="en-IN">EN / Hinglish (en-IN)</option>
+      <option value="hi-IN">हिन्दी / Hinglish (hi-IN)</option>
+      <option value="en-US">English (en-US)</option>
+    </select>
+    <select id="voiceSelect" class="select-pill" aria-label="Voice selection">
+      <option value="auto">Voice: Auto (Male)</option>
+    </select>
+  </div>
+
   <div class="transcript" id="transcript"></div>
   <div class="reply" id="reply"></div>
   <div class="status" id="status">Ready.</div>
+
   <form class="text-form" id="textForm" autocomplete="off">
-    <input id="textInput" type="text" placeholder="Or type a command..." aria-label="Type a command">
+    <input id="textInput" type="text" placeholder="Type in English, Hindi, or Hinglish..." aria-label="Type a command">
     <button type="submit">Send</button>
   </form>
-  <div class="hint">Click the orb, press Space, or type below. Say "stop" to silence.</div>
+
+  <div class="hint">Enable Wake Word and say "Jarvis" to wake him up (keep tab open). Say "stop" / "रुको" to silence.</div>
 
 <script>
 const orb = document.getElementById('orb');
 const transcript = document.getElementById('transcript');
 const reply = document.getElementById('reply');
 const status = document.getElementById('status');
+const wakeToggle = document.getElementById('wakeToggle');
+const langSelect = document.getElementById('langSelect');
+const voiceSelect = document.getElementById('voiceSelect');
 const textForm = document.getElementById('textForm');
 const textInput = document.getElementById('textInput');
 
-let history = [];
-let listening = false;
-let starting = false;
-let thinking = false;
-let hadError = false;
-let handledFinal = false;
+const STORAGE_LANG = 'jarvis_lang';
+const STORAGE_VOICE = 'jarvis_voice';
 
-const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-const synth = window.speechSynthesis;
-let recognition = null;
+const DEVANAGARI_RE = /[\u0900-\u097F]/;
+const WAKE_RE = /(?:^|[\s,.;:!?।])(?:(?:hey|hi|ok(?:ay)?|hello|yo|हे|हाय|हेलो|हलो|ओके)\s+)?(?:jarvis|jervis|jarvish|jarves|garvis|jarviss|जार्विस|जर्विस|जारविस|जाविस|जरविस|जारवीस)(?:[\s,.;:!?।]+(.*))?$/i;
+const STOP_RE = /^(?:stop|silence|quiet|shut up|रुको|रुक जाओ|चुप|बंद करो|शांत हो जाओ)[.!।]?$/i;
 
-function setStatus(text, isError = false) {
-  status.textContent = text;
-  status.classList.toggle('error', isError);
-}
-
-function setOrbLabel(text) {
-  orb.textContent = text;
-}
+// Word-boundary \bmale\b ensures "female" never matches!
+const FEMALE_VOICE_RE = /\b(female|woman|girl|zira|hazel|susan|heera|kalpana|swara|neerja|priya|aditi|ananya|kavya|maya|veena|lekha|aria|jenny|sonia|libby|emma|amy|joanna|kimberly|kendra|ivy|salli|natasha|samantha|victoria|karen|moira|tessa|fiona|ava|allison|catherine|clara|elizabeth|emily|grace|hannah|kate|linda|maria|mary|melissa|michelle|nancy|nicole|olivia|rachel|rebecca|sarah|stephanie|tracy|siri)\b/i;
+const MALE_VOICE_RE = /\b(male|man|boy|david|mark|george|richard|james|daniel|oliver|arthur|thomas|alex|fred|aaron|gordon|lee|rishi|rohan|prabhat|madhur|ravi|hemant|kunal|amit|arjun|vikram|ryan|guy|chris|eric|brian|adam|matthew|joey|justin|kevin|russell|steven|andrew|steffan|roger|william|liam|connor)\b/i;
 
 const MIC_ERROR_HINTS = {
   'not-allowed': 'Microphone permission denied. Allow mic access in your browser settings.',
@@ -78,85 +191,356 @@ const MIC_ERROR_HINTS = {
   'aborted': 'Listening stopped.'
 };
 
-if (SR) {
-  recognition = new SR();
-  recognition.lang = 'en-US';
-  recognition.interimResults = true;
-  recognition.continuous = false;
+let history = [];
+let listening = false;
+let starting = false;
+let thinking = false;
+let speaking = false;
+let awake = false; // true after wake word or orb click: next utterance goes straight to Jarvis
+let awakeTimer = null;
+let restartTimer = null;
+let hadError = false;
+let handledFinal = false;
+let networkErrorStreak = 0;
 
-  recognition.onstart = () => {
-    starting = false;
-    listening = true;
-    hadError = false;
-    handledFinal = false;
-    orb.classList.add('listening');
-    setOrbLabel('Listening...');
-    setStatus('Listening...');
-  };
+let wakeEnabled = false;
+let currentLang = localStorage.getItem(STORAGE_LANG) || 'en-IN';
+let selectedVoiceURI = localStorage.getItem(STORAGE_VOICE) || 'auto';
 
-  recognition.onresult = (e) => {
-    let text = '';
-    for (let i = 0; i < e.results.length; i++) {
-      text += e.results[i][0].transcript;
-    }
-    const trimmed = text.trim();
-    transcript.textContent = trimmed;
-    const lastResult = e.results[e.results.length - 1];
-    if (lastResult && lastResult.isFinal && !handledFinal) {
-      handledFinal = true;
-      handleCommand(trimmed);
-    }
-  };
+langSelect.value = currentLang;
 
-  recognition.onerror = (e) => {
-    hadError = true;
-    starting = false;
-    const friendly = MIC_ERROR_HINTS[e.error] || ('Mic error: ' + e.error);
-    setStatus(friendly, e.error !== 'aborted');
-  };
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+const synth = window.speechSynthesis;
+let recognition = null;
+let audioCtx = null;
 
-  recognition.onend = () => {
-    starting = false;
-    listening = false;
-    orb.classList.remove('listening');
-    if (!thinking) {
-      setOrbLabel('Click to speak');
-      if (!hadError) setStatus('Ready.');
-    }
-  };
-} else {
-  setStatus('Voice input not supported in this browser (use Chrome or Edge). You can type below.');
+function setStatus(text, isError = false) {
+  status.textContent = text;
+  status.classList.toggle('error', isError);
 }
 
-function speak(text) {
-  if (!synth || !text) return;
-  synth.cancel();
-  const u = new SpeechSynthesisUtterance(text);
-  u.rate = 1.05;
-  u.pitch = 0.9;
+function updateOrbState() {
+  orb.classList.remove('waiting', 'listening', 'thinking', 'speaking');
+  if (thinking) {
+    orb.classList.add('thinking');
+    orb.textContent = 'Thinking...';
+  } else if (speaking) {
+    orb.classList.add('speaking');
+    orb.textContent = 'Speaking...';
+  } else if (awake && (listening || starting)) {
+    orb.classList.add('listening');
+    orb.textContent = 'Listening...';
+  } else if (wakeEnabled && (listening || starting)) {
+    orb.classList.add('waiting');
+    orb.textContent = 'Say "Jarvis"';
+  } else if (listening || starting) {
+    orb.classList.add('listening');
+    orb.textContent = 'Listening...';
+  } else if (wakeEnabled) {
+    orb.classList.add('waiting');
+    orb.textContent = 'Say "Jarvis"';
+  } else {
+    orb.textContent = 'Click to speak';
+  }
+}
+
+function updateWakeButton() {
+  wakeToggle.classList.toggle('active', wakeEnabled);
+  wakeToggle.setAttribute('aria-pressed', String(wakeEnabled));
+  wakeToggle.textContent = wakeEnabled ? 'Wake Word: ON' : 'Wake Word: OFF';
+}
+
+function playWakeChime() {
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    if (!audioCtx) audioCtx = new AC();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    const now = audioCtx.currentTime;
+    const playTone = (freq, start, dur) => {
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, start);
+      gain.gain.setValueAtTime(0.001, start);
+      gain.gain.exponentialRampToValueAtTime(0.12, start + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.001, start + dur);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(start);
+      osc.stop(start + dur);
+    };
+    playTone(587.33, now, 0.12);
+    playTone(880, now + 0.1, 0.18);
+  } catch {}
+}
+
+function clearAwakeTimer() {
+  if (awakeTimer) {
+    clearTimeout(awakeTimer);
+    awakeTimer = null;
+  }
+}
+
+function clearRestartTimer() {
+  if (restartTimer) {
+    clearTimeout(restartTimer);
+    restartTimer = null;
+  }
+}
+
+function armAwakeWindow(ms = 9000) {
+  clearAwakeTimer();
+  awake = true;
+  awakeTimer = setTimeout(() => {
+    awake = false;
+    updateOrbState();
+    if (wakeEnabled && !thinking && !speaking) {
+      setStatus('Listening for "Jarvis"...');
+    }
+  }, ms);
+}
+
+function populateVoices() {
+  if (!synth) return;
   const voices = synth.getVoices();
-  const v = voices.find((v) => /male|david|alex|daniel/i.test(v.name)) || voices[0];
-  if (v) u.voice = v;
-  synth.speak(u);
+  if (!voices.length) return;
+  const prev = selectedVoiceURI;
+  voiceSelect.innerHTML = '';
+
+  const autoOpt = document.createElement('option');
+  autoOpt.value = 'auto';
+  autoOpt.textContent = 'Voice: Auto (Male)';
+  voiceSelect.appendChild(autoOpt);
+
+  // Put English & Hindi voices first, male voices above others
+  const sorted = [...voices].sort((a, b) => {
+    const score = (v) => {
+      let s = 0;
+      if (/^(hi|en)/i.test(v.lang)) s += 4;
+      if (/^en-(IN|GB)/i.test(v.lang) || /^hi-IN/i.test(v.lang)) s += 2;
+      if (MALE_VOICE_RE.test(v.name) && !FEMALE_VOICE_RE.test(v.name)) s += 3;
+      if (FEMALE_VOICE_RE.test(v.name)) s -= 3;
+      return s;
+    };
+    return score(b) - score(a);
+  });
+
+  for (const v of sorted) {
+    const opt = document.createElement('option');
+    opt.value = v.voiceURI;
+    const tag = FEMALE_VOICE_RE.test(v.name) ? ' (F)' : (MALE_VOICE_RE.test(v.name) ? ' (M)' : '');
+    opt.textContent = `${v.name.slice(0, 28)} [${v.lang}]${tag}`;
+    voiceSelect.appendChild(opt);
+  }
+
+  if (prev && [...voiceSelect.options].some((o) => o.value === prev)) {
+    voiceSelect.value = prev;
+  } else {
+    voiceSelect.value = 'auto';
+    selectedVoiceURI = 'auto';
+  }
+}
+
+function pickMaleVoice(targetIsHindi) {
+  if (!synth) return { voice: null, confirmedMale: false };
+  const voices = synth.getVoices();
+  if (!voices.length) return { voice: null, confirmedMale: false };
+
+  if (selectedVoiceURI && selectedVoiceURI !== 'auto') {
+    const manual = voices.find((v) => v.voiceURI === selectedVoiceURI);
+    if (manual) return { voice: manual, confirmedMale: MALE_VOICE_RE.test(manual.name) && !FEMALE_VOICE_RE.test(manual.name) };
+  }
+
+  const isTargetLang = (v) => targetIsHindi ? /^hi/i.test(v.lang) : /^en/i.test(v.lang);
+  const langVoices = voices.filter(isTargetLang);
+  const preferredLangOrder = (arr) => [...arr].sort((a, b) => {
+    const rank = (v) => {
+      if (targetIsHindi) return /^hi-IN/i.test(v.lang) ? 3 : 1;
+      if (/^en-GB/i.test(v.lang)) return 3;
+      if (/^en-IN/i.test(v.lang)) return 2;
+      return 1;
+    };
+    return rank(b) - rank(a);
+  });
+
+  const sortedLang = preferredLangOrder(langVoices);
+  // 1. Confirmed male voice in the reply language
+  const maleLang = sortedLang.find((v) => MALE_VOICE_RE.test(v.name) && !FEMALE_VOICE_RE.test(v.name));
+  if (maleLang) return { voice: maleLang, confirmedMale: true };
+
+  // 2. Non-female voice in the reply language (e.g. generic Android Hindi voice)
+  const nonFemaleLang = sortedLang.find((v) => !FEMALE_VOICE_RE.test(v.name));
+  if (nonFemaleLang) return { voice: nonFemaleLang, confirmedMale: false };
+
+  // 3. Any voice in the reply language (pitch will be lowered)
+  if (sortedLang.length) return { voice: sortedLang[0], confirmedMale: false };
+
+  // 4. Fallback: confirmed English male voice anywhere
+  const anyMale = voices.find((v) => /^en/i.test(v.lang) && MALE_VOICE_RE.test(v.name) && !FEMALE_VOICE_RE.test(v.name))
+    || voices.find((v) => MALE_VOICE_RE.test(v.name) && !FEMALE_VOICE_RE.test(v.name));
+  if (anyMale) return { voice: anyMale, confirmedMale: true };
+
+  return { voice: voices[0], confirmedMale: false };
+}
+
+function stopRecognitionQuietly() {
+  clearRestartTimer();
+  if (!recognition) return;
+  try { recognition.abort(); } catch {}
+}
+
+function scheduleRestart(delayMs = 300) {
+  clearRestartTimer();
+  if (!wakeEnabled || !recognition || thinking || speaking || listening || starting) return;
+  restartTimer = setTimeout(() => {
+    if (!wakeEnabled || thinking || speaking || listening || starting) return;
+    startRecognition(true);
+  }, delayMs);
+}
+
+function startRecognition(isWakeLoop = false) {
+  if (!recognition || listening || starting) return;
+  if (!isWakeLoop && synth) {
+    synth.cancel();
+    speaking = false;
+  }
+  hadError = false;
+  handledFinal = false;
+  starting = true;
+  recognition.lang = currentLang;
+  try {
+    recognition.start();
+  } catch (e) {
+    starting = false;
+    if (!isWakeLoop) {
+      setStatus('Mic error: ' + e.message, true);
+    } else if (/already started/i.test(e.message)) {
+      scheduleRestart(500);
+    }
+  }
+  updateOrbState();
+}
+
+function speak(text, onDone) {
+  const finish = () => {
+    speaking = false;
+    updateOrbState();
+    if (onDone) onDone();
+    else if (wakeEnabled && !thinking) scheduleRestart(350);
+  };
+
+  if (!synth || !text) {
+    finish();
+    return;
+  }
+
+  // Pause mic while JARVIS speaks so it never hears or wakes on its own voice
+  stopRecognitionQuietly();
+  synth.cancel();
+  speaking = true;
+  updateOrbState();
+
+  const targetIsHindi = DEVANAGARI_RE.test(text);
+  const { voice, confirmedMale } = pickMaleVoice(targetIsHindi);
+  const u = new SpeechSynthesisUtterance(text);
+  if (voice) {
+    u.voice = voice;
+    u.lang = voice.lang;
+  } else {
+    u.lang = targetIsHindi ? 'hi-IN' : 'en-IN';
+  }
+  u.rate = 0.98;
+  // Lower pitch noticeably when falling back to an unlabeled/neutral voice so it sounds male
+  u.pitch = confirmedMale ? 0.9 : 0.72;
+
+  u.onend = finish;
+  u.onerror = finish;
+  try {
+    synth.speak(u);
+  } catch {
+    finish();
+  }
+}
+
+function handleFinalTranscript(rawText) {
+  const clean = (rawText || '').trim();
+  if (!clean) return;
+
+  if (STOP_RE.test(clean)) {
+    clearAwakeTimer();
+    awake = false;
+    if (synth) synth.cancel();
+    speaking = false;
+    reply.classList.remove('error');
+    reply.textContent = '';
+    setStatus('Silenced.');
+    updateOrbState();
+    if (wakeEnabled) scheduleRestart(500);
+    return;
+  }
+
+  // Check for wake word (works in both passive mode and direct mode so "Jarvis, ..." strips cleanly)
+  const wakeMatch = clean.match(WAKE_RE);
+  if (wakeMatch) {
+    const commandAfterWake = (wakeMatch[1] || '').trim();
+    playWakeChime();
+    if (commandAfterWake) {
+      clearAwakeTimer();
+      awake = false;
+      transcript.textContent = commandAfterWake;
+      handleCommand(commandAfterWake);
+    } else {
+      const ack = currentLang === 'hi-IN' ? 'जी सर?' : 'Yes, sir?';
+      transcript.textContent = clean;
+      reply.classList.remove('error');
+      reply.textContent = ack;
+      setStatus('Listening for your command...');
+      armAwakeWindow(9000);
+      speak(ack, () => {
+        if (awake) {
+          setStatus('Listening for your command...');
+          startRecognition(false);
+        }
+      });
+    }
+    return;
+  }
+
+  // Direct command if the user tapped the orb OR is inside the wake window
+  if (awake || !wakeEnabled) {
+    clearAwakeTimer();
+    awake = false;
+    transcript.textContent = clean;
+    handleCommand(clean);
+    return;
+  }
+
+  // Passive wake-word mode: ignore speech that didn't include "Jarvis"
+  transcript.textContent = '';
+  setStatus('Listening for "Jarvis"...');
 }
 
 async function handleCommand(text) {
   const clean = (text || '').trim();
   if (!clean) return;
 
-  if (/^stop[.!]?$/i.test(clean)) {
+  if (STOP_RE.test(clean)) {
     if (synth) synth.cancel();
+    speaking = false;
     reply.classList.remove('error');
     reply.textContent = '';
     setStatus('Silenced.');
+    updateOrbState();
     return;
   }
 
+  stopRecognitionQuietly();
   thinking = true;
   reply.classList.remove('error');
   setStatus('Thinking...');
-  setOrbLabel('Thinking...');
-  orb.classList.add('thinking');
+  updateOrbState();
+
   try {
     const res = await fetch('/api/chat', {
       method: 'POST',
@@ -177,53 +561,180 @@ async function handleCommand(text) {
     history.push({ role: 'user', content: clean });
     history.push({ role: 'assistant', content: data.reply });
     if (history.length > 20) history = history.slice(-20);
-    setStatus('Ready.');
+    setStatus(wakeEnabled ? 'Listening for "Jarvis"...' : 'Ready.');
+    thinking = false;
+    updateOrbState();
     speak(data.reply);
   } catch (e) {
+    thinking = false;
     reply.classList.add('error');
     reply.textContent = 'Error: ' + e.message;
     setStatus('Request failed.', true);
-  } finally {
-    thinking = false;
-    orb.classList.remove('thinking');
-    setOrbLabel(listening ? 'Listening...' : 'Click to speak');
+    updateOrbState();
+    if (wakeEnabled) scheduleRestart(1200);
   }
 }
 
-function toggleListen() {
+if (SR) {
+  recognition = new SR();
+  recognition.lang = currentLang;
+  recognition.interimResults = true;
+  recognition.continuous = false;
+
+  recognition.onstart = () => {
+    starting = false;
+    listening = true;
+    hadError = false;
+    handledFinal = false;
+    networkErrorStreak = 0;
+    if (awake) setStatus('Listening for your command...');
+    else if (wakeEnabled) setStatus('Listening for "Jarvis"...');
+    else setStatus('Listening...');
+    updateOrbState();
+  };
+
+  recognition.onresult = (e) => {
+    let text = '';
+    for (let i = 0; i < e.results.length; i++) {
+      text += e.results[i][0].transcript;
+    }
+    const trimmed = text.trim();
+    if (awake || !wakeEnabled) {
+      transcript.textContent = trimmed;
+    }
+    const lastResult = e.results[e.results.length - 1];
+    if (lastResult && lastResult.isFinal && !handledFinal) {
+      handledFinal = true;
+      handleFinalTranscript(trimmed);
+    }
+  };
+
+  recognition.onerror = (e) => {
+    hadError = true;
+    starting = false;
+    if (e.error === 'not-allowed' || e.error === 'service-not-allowed') {
+      wakeEnabled = false;
+      updateWakeButton();
+      setStatus(MIC_ERROR_HINTS[e.error], true);
+      updateOrbState();
+      return;
+    }
+    if (wakeEnabled && (e.error === 'no-speech' || e.error === 'aborted')) {
+      return;
+    }
+    if (wakeEnabled && e.error === 'network') {
+      networkErrorStreak += 1;
+      if (networkErrorStreak >= 3) {
+        wakeEnabled = false;
+        updateWakeButton();
+        setStatus('Wake word paused after repeated network errors. Tap to retry.', true);
+      }
+      return;
+    }
+    const friendly = MIC_ERROR_HINTS[e.error] || ('Mic error: ' + e.error);
+    setStatus(friendly, e.error !== 'aborted');
+  };
+
+  recognition.onend = () => {
+    starting = false;
+    listening = false;
+    updateOrbState();
+    if (thinking || speaking) return;
+    if (wakeEnabled) {
+      scheduleRestart(hadError ? 900 : 280);
+    } else if (!hadError) {
+      awake = false;
+      clearAwakeTimer();
+      setStatus('Ready.');
+    }
+  };
+} else {
+  wakeToggle.disabled = true;
+  setStatus('Voice input not supported in this browser (use Chrome or Edge). You can type below.');
+}
+
+function toggleOrb() {
   if (!recognition) {
     setStatus('Speech recognition not supported in this browser. Use Chrome/Edge or type below.', true);
     textInput.focus();
     return;
   }
-  if (listening || starting) {
+  if (speaking && synth) {
+    synth.cancel();
+    speaking = false;
+  }
+  if (awake && (listening || starting)) {
+    awake = false;
+    clearAwakeTimer();
     try { recognition.stop(); } catch {}
+    updateOrbState();
     return;
   }
-  if (synth) synth.cancel();
-  hadError = false;
-  starting = true;
+  // Clicking the orb always enters active listening directly (even if Wake Word is ON)
+  stopRecognitionQuietly();
+  armAwakeWindow(12000);
   transcript.textContent = '';
-  try {
-    recognition.start();
-  } catch (e) {
-    starting = false;
-    setStatus('Mic error: ' + e.message, true);
-  }
+  startRecognition(false);
 }
 
-orb.addEventListener('click', toggleListen);
+function toggleWakeWord() {
+  if (!recognition) return;
+  wakeEnabled = !wakeEnabled;
+  updateWakeButton();
+  if (wakeEnabled) {
+    networkErrorStreak = 0;
+    awake = false;
+    clearAwakeTimer();
+    setStatus('Listening for "Jarvis"...');
+    startRecognition(true);
+  } else {
+    awake = false;
+    clearAwakeTimer();
+    stopRecognitionQuietly();
+    setStatus('Wake word off. Tap the orb to speak.');
+  }
+  updateOrbState();
+}
+
+orb.addEventListener('click', toggleOrb);
 orb.addEventListener('keydown', (e) => {
   if (e.code === 'Space' || e.code === 'Enter') {
     e.preventDefault();
-    toggleListen();
+    toggleOrb();
   }
 });
 
+wakeToggle.addEventListener('click', toggleWakeWord);
+
+langSelect.addEventListener('change', () => {
+  currentLang = langSelect.value;
+  localStorage.setItem(STORAGE_LANG, currentLang);
+  if (recognition) {
+    recognition.lang = currentLang;
+    if (listening || starting) {
+      stopRecognitionQuietly();
+      if (wakeEnabled) scheduleRestart(250);
+    }
+  }
+  setStatus(currentLang === 'hi-IN' ? 'भाषा: हिन्दी / Hinglish' : `Language: ${currentLang}`);
+});
+
+voiceSelect.addEventListener('change', () => {
+  selectedVoiceURI = voiceSelect.value;
+  localStorage.setItem(STORAGE_VOICE, selectedVoiceURI);
+  const sample = currentLang === 'hi-IN' ? 'जी सर, यह मेरी नई आवाज़ है।' : 'Yes sir, this is my voice.';
+  speak(sample);
+});
+
 window.addEventListener('keydown', (e) => {
-  if (e.code === 'Space' && e.target !== textInput && e.target !== orb && !['INPUT', 'TEXTAREA', 'BUTTON'].includes(e.target.tagName)) {
+  if (
+    e.code === 'Space' &&
+    e.target !== textInput &&
+    e.target !== orb &&
+    !['INPUT', 'TEXTAREA', 'BUTTON', 'SELECT'].includes(e.target.tagName)
+  ) {
     e.preventDefault();
-    toggleListen();
+    toggleOrb();
   }
 });
 
@@ -236,8 +747,11 @@ textForm.addEventListener('submit', (e) => {
   handleCommand(text);
 });
 
-// load voices
-if (synth) synth.onvoiceschanged = () => synth.getVoices();
+// Load voices and initialize UI state
+populateVoices();
+if (synth) synth.onvoiceschanged = populateVoices;
+updateWakeButton();
+updateOrbState();
 </script>
 </body>
 </html>

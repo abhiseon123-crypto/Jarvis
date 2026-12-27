@@ -15,6 +15,11 @@
 - `index.js` — local dev server only
 - `.env.example` — template env vars (never commit `.env` or `.env.txt`)
 
+## Features
+- **Male voice selection** (excludes female voices and fixes the `/male/` matching `"female"` bug), with a voice dropdown to override browser defaults.
+- **Hindi, English & Hinglish**: Switch speech recognition between `en-IN` (default), `hi-IN`, and `en-US`; the backend replies in English for English input and natural Devanagari Hindi for Hindi/Hinglish input.
+- **Wake word ("Jarvis" / "जार्विस")**: Toggle **Wake Word: ON** and say `"Jarvis"` (or `"Jarvis what time is it"` / `"जार्विस मौसम कैसा है"`). Works while the tab is open; pauses automatically while speaking.
+
 ## Notes
 - Optional env var: `GROQ_MODEL` (defaults to `openai/gpt-oss-120b`; `openai/gpt-oss-20b` is a faster alternative).
 - Ensure the Vercel project has the **latest commit** deployed and no stale `api/chat` file or `outputDirectory` override preventing `/api/chat.js` from building as a serverless function.
