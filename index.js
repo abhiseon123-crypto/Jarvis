@@ -4,8 +4,10 @@ const fs = require('fs');
 const path = require('path');
 require('dotenv').config();
 
-const Anthropic = require('@anthropic-ai/sdk');
-const client = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
+// Using Groq (free tier) via its OpenAI-compatible endpoint.
+const GROQ_API_KEY = process.env.GROQ_API_KEY;
+const GROQ_URL = 'https://api.groq.com/openai/v1/chat/completions';
+const MODEL = 'llama-3.3-70b-versatile';
 
 const PORT = process.env.PORT || 3000;
 
@@ -23,14 +25,15 @@ const server = http.createServer(async (req, res) => {
     req.on('end', async () => {
       try {
         const { message, history = [] } = JSON.parse(body);
-        const msgs = [...history, { role: 'user', content: message }];
-        const resp = await client.messages.create({
-          model: 'claude-sonnet-4-5',
-          max_tokens: 512,
-          system: SYSTEM_PROMPT,
-          messages: msgs,
+        const msgs = [{ role: 'system', content: SYSTEM_PROMPT }, ...history, { role: 'user', content: message }];
+        const resp = await fetch(GROQ_URL, {
+          method: 'POST',
+          headers: { 'Authorization': `Bearer ${GROQ_API_KEY}`, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ model: MODEL, max_tokens: 512, messages: msgs }),
         });
-        const reply = resp.content.map(b => b.text || '').join('');
+        const data = await resp.json();
+        if (!resp.ok) throw new Error(data?.error?.message || resp.statusText);
+        const reply = data.choices?.[0]?.message?.content || '';
         res.writeHead(200, { 'Content-Type': 'application/json' });
         res.end(JSON.stringify({ reply }));
       } catch (e) {
