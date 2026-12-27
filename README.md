@@ -7,9 +7,14 @@
 4. Deploy. Visit your URL.
 
 ## Local dev
-`npm install` then `npm start` (uses index.js server). For Vercel-style local: `npx vercel dev`.
+`npm start` (runs `index.js` with zero dependencies and automatically reads `.env.local` / `.env` if present). For Vercel-style local dev: `npx vercel dev`.
 
 ## Structure
-- `index.html` — frontend (served at /)
-- `api/chat.js` — serverless function (served at /api/chat)
+- `index.html` — frontend (served at `/`)
+- `api/chat.js` — Vercel serverless function (served at `/api/chat`, also reused by `index.js`)
 - `index.js` — local dev server only
+- `.env.example` — template env vars (never commit `.env` or `.env.txt`)
+
+## Notes
+- Optional env var: `GROQ_MODEL` (defaults to `llama-3.3-70b-versatile`).
+- Ensure the Vercel project has the **latest commit** deployed and no stale `api/chat` file or `outputDirectory` override preventing `/api/chat.js` from building as a serverless function.

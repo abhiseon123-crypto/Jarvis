@@ -1,49 +1,68 @@
-// JARVIS-like AI assistant backend (Node.js + Anthropic Claude)
+// JARVIS local dev server (zero dependencies — reuses api/chat.js)
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
-require('dotenv').config();
+const chatHandler = require('./api/chat');
 
-// Using Groq (free tier) via its OpenAI-compatible endpoint.
-const GROQ_API_KEY = process.env.GROQ_API_KEY;
-const GROQ_URL = 'https://api.groq.com/openai/v1/chat/completions';
-const MODEL = 'llama-3.3-70b-versatile';
+function loadEnvFile(filePath) {
+  if (!fs.existsSync(filePath)) return;
+  const lines = fs.readFileSync(filePath, 'utf8').split(/\r?\n/);
+  for (const line of lines) {
+    const trimmed = line.trim();
+    if (!trimmed || trimmed.startsWith('#')) continue;
+    const eq = trimmed.indexOf('=');
+    if (eq === -1) continue;
+    const key = trimmed.slice(0, eq).trim();
+    let val = trimmed.slice(eq + 1).trim();
+    if ((val.startsWith('"') && val.endsWith('"')) || (val.startsWith("'") && val.endsWith("'"))) {
+      val = val.slice(1, -1);
+    }
+    if (key && process.env[key] === undefined) {
+      process.env[key] = val;
+    }
+  }
+}
+
+loadEnvFile(path.join(__dirname, '.env.local'));
+loadEnvFile(path.join(__dirname, '.env'));
 
 const PORT = process.env.PORT || 3000;
 
-const SYSTEM_PROMPT = `You are JARVIS, an advanced AI assistant inspired by Iron Man's JARVIS. You are helpful, witty, slightly formal, and address the user as "sir" or "madam" occasionally. You can control the user's computer conceptually, answer questions, perform calculations, and assist with tasks. Keep responses concise and speakable (1-3 sentences usually). When asked to do something, acknowledge and act.`;
+function enhanceRes(res) {
+  res.status = (code) => {
+    res.statusCode = code;
+    return res;
+  };
+  res.json = (obj) => {
+    if (!res.headersSent) res.setHeader('Content-Type', 'application/json');
+    res.end(JSON.stringify(obj));
+  };
+  return res;
+}
 
-const server = http.createServer(async (req, res) => {
-  if (req.url === '/' || req.url === '/index.html') {
-    res.writeHead(200, { 'Content-Type': 'text/html' });
+const server = http.createServer((req, res) => {
+  const urlPath = (req.url || '/').split('?')[0];
+  if (urlPath === '/' || urlPath === '/index.html') {
+    res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
     res.end(fs.readFileSync(path.join(__dirname, 'index.html')));
     return;
   }
-  if (req.url === '/api/chat' && req.method === 'POST') {
+  if (urlPath === '/favicon.ico') {
+    res.writeHead(204);
+    res.end();
+    return;
+  }
+  if (urlPath === '/api/chat') {
     let body = '';
-    req.on('data', c => body += c);
-    req.on('end', async () => {
-      try {
-        const { message, history = [] } = JSON.parse(body);
-        const msgs = [{ role: 'system', content: SYSTEM_PROMPT }, ...history, { role: 'user', content: message }];
-        const resp = await fetch(GROQ_URL, {
-          method: 'POST',
-          headers: { 'Authorization': `Bearer ${GROQ_API_KEY}`, 'Content-Type': 'application/json' },
-          body: JSON.stringify({ model: MODEL, max_tokens: 512, messages: msgs }),
-        });
-        const data = await resp.json();
-        if (!resp.ok) throw new Error(data?.error?.message || resp.statusText);
-        const reply = data.choices?.[0]?.message?.content || '';
-        res.writeHead(200, { 'Content-Type': 'application/json' });
-        res.end(JSON.stringify({ reply }));
-      } catch (e) {
-        res.writeHead(500, { 'Content-Type': 'application/json' });
-        res.end(JSON.stringify({ error: e.message }));
-      }
+    req.on('data', (c) => { body += c; });
+    req.on('end', () => {
+      req.body = body;
+      chatHandler(req, enhanceRes(res));
     });
     return;
   }
-  res.writeHead(404); res.end('Not found');
+  res.writeHead(404, { 'Content-Type': 'text/plain' });
+  res.end('Not found');
 });
 
 server.listen(PORT, () => {
